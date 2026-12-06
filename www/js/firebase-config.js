@@ -1,12 +1,9 @@
-/* Nido – configurazione Firebase per condividere la casa tra telefoni.
-   Incolla qui l'oggetto firebaseConfig del tuo progetto (Console Firebase → Impostazioni progetto → Le tue app → Web).
-   Lasciato a null, l'app funziona solo sul singolo telefono (si può incollare anche da Impostazioni → Sincronizzazione). */
-window.NIDO_FIREBASE_CONFIG = null;
-/* esempio:
+/* Nido – configurazione Firebase (progetto nido-8e955) per condividere la casa tra telefoni. */
 window.NIDO_FIREBASE_CONFIG = {
-  apiKey: "AIza...",
-  authDomain: "nido-casa.firebaseapp.com",
-  projectId: "nido-casa",
-  appId: "1:123:web:abc"
+  apiKey: "AIzaSyB7uvzgQ-WXpN2fz501GHUeYwKLVpKZq4w",
+  authDomain: "nido-8e955.firebaseapp.com",
+  projectId: "nido-8e955",
+  storageBucket: "nido-8e955.firebasestorage.app",
+  messagingSenderId: "610466739544",
+  appId: "1:610466739544:web:5639eda25a1af9f932612d"
 };
-*/
