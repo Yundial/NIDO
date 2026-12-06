@@ -72,5 +72,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
+          name: github-pages-${{ github.run_attempt }}   # nome diverso a ogni nuovo tentativo
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
