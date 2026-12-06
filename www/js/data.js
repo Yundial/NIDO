@@ -14,6 +14,8 @@ const ROOM_TYPES = {
   balcone:    { label: 'Balcone',      icon: '🌿', wall: '#263c5e', floor: '#35527a' },
   garage:     { label: 'Garage',       icon: '🚗', wall: '#2a2d50', floor: '#3a3e68' },
   soffitta:   { label: 'Soffitta',     icon: '📦', wall: '#2d2b5a', floor: '#3d3a72' },
+  frigo:      { label: 'Frigo',        icon: '🧊', wall: '#26365e', floor: '#34487a' },
+  teca:       { label: 'Teca giochi',  icon: '🎲', wall: '#2c2a5c', floor: '#3c3a76' },
   altro:      { label: 'Altra stanza', icon: '✨', wall: '#2b2e64', floor: '#3c407e' },
 };
 
@@ -84,6 +86,19 @@ const CATALOG = {
   },
   soffitta: {
     'Deposito': [['📦','Scatoloni'],['🎄','Addobbi'],['🧳','Valigie'],['👗','Vestiti stagione']],
+  },
+  frigo: {
+    'Freezer': [['🍦','Gelato'],['🧊','Ghiaccio'],['🍕','Pizza surgelata'],['🫛','Piselli surgelati'],['🥦','Verdure surgelate'],['🐟','Bastoncini di pesce']],
+    'Latticini e uova': [['🥛','Latte'],['🥚','Uova'],['🧈','Burro'],['🧀','Formaggio'],['🍦','Yogurt'],['🧀','Mozzarella'],['🥛','Panna']],
+    'Carne e pesce': [['🥓','Prosciutto'],['🍗','Pollo'],['🥩','Carne'],['🐟','Pesce'],['🌭','Würstel']],
+    'Frutta e verdura': [['🍎','Mele'],['🍋','Limoni'],['🥕','Carote'],['🥬','Insalata'],['🍅','Pomodori'],['🍓','Fragole']],
+    'Bevande': [['💧','Acqua'],['🧃','Succo'],['🥤','Bibite'],['🍺','Birra'],['🍷','Vino']],
+    'Salse e avanzi': [['🍅','Ketchup'],['🥚','Maionese'],['🍯','Marmellata'],['🥡','Avanzi']],
+  },
+  teca: {
+    'Giochi da tavolo': [['🎩','Monopoly'],['🌍','Risiko'],['🔤','Scarabeo'],['🔎','Cluedo'],['❓','Trivial Pursuit'],['🏝️','Catan'],['🎨','Dixit'],['🚂','Ticket to Ride'],['🗣️','Taboo'],['✏️','Pictionary'],['🧱','Jenga'],['🧩','Puzzle']],
+    'Carte': [['🃏','UNO'],['🂡','Carte napoletane'],['🐱','Exploding Kittens'],['🃏','Carte da poker']],
+    'Classici': [['♟️','Scacchi'],['⚫','Dama'],['🎲','Backgammon'],['🎲','Dadi']],
   },
   altro: {
     'Varie': [['📦','Scatola'],['💡','Lampadina'],['🪴','Pianta']],

@@ -132,6 +132,28 @@ const ART = {
     <rect x="72" y="66" width="30" height="24" rx="4" fill="#8e6fb8"/><rect x="82" y="62" width="10" height="5" rx="2" fill="none" stroke="#8e6fb8" stroke-width="2"/>
     <path d="M110 0 l-14 0 q6 6 14 14z" fill="none" stroke="#c9c6ea" stroke-width=".6" opacity=".7"/>`,
 
+  frigo: () => `
+    <rect x="8" y="2" width="94" height="88" rx="7" fill="#d6d3f2"/>
+    <rect x="13" y="6" width="84" height="80" rx="4" fill="#eaf4ff"/>
+    <rect x="13" y="6" width="84" height="22" rx="4" fill="#d4ecff"/>
+    ${[20, 34, 52, 70, 86].map((x, i) => `<path d="M${x} 8 l2 4 l2 -4" stroke="#fff" stroke-width=".8" fill="none" opacity=".8"/>`).join('')}
+    <rect x="13" y="27" width="84" height="2" fill="#b9b5e0"/>
+    <rect x="13" y="47" width="84" height="1.6" fill="#9fd3f0" opacity=".7"/><rect x="13" y="67" width="84" height="1.6" fill="#9fd3f0" opacity=".7"/>
+    <rect x="15" y="72" width="80" height="13" rx="2" fill="#a8e6b4" opacity=".28"/>
+    <circle class="pulse" cx="55" cy="31" r="14" fill="#fff8d0" opacity=".25"/>
+    <rect x="102" y="4" width="8" height="84" rx="2" fill="#c9c6ea"/><rect x="103" y="24" width="6" height="2" fill="#8e88c9"/><rect x="103" y="50" width="6" height="2" fill="#8e88c9"/>`,
+
+  teca: () => `
+    <rect x="6" y="2" width="98" height="88" rx="3" fill="#6c4f8a"/>
+    <rect x="11" y="6" width="88" height="80" rx="2" fill="#1f2050"/>
+    <rect x="11" y="6" width="88" height="3" fill="#f2d58a" class="pulse" opacity=".7"/>
+    <rect x="11" y="9" width="88" height="20" fill="#f2d58a" opacity=".05"/>
+    <rect x="9" y="30" width="92" height="2.4" fill="#8a6ab0"/><rect x="9" y="58" width="92" height="2.4" fill="#8a6ab0"/>
+    <rect x="9" y="86" width="92" height="4" fill="#5a3f78"/>
+    <line x1="55" y1="6" x2="55" y2="86" stroke="#c9c6ea" stroke-width=".8" opacity=".5"/>
+    <path d="M18 80 l18 -70 M24 80 l18 -70 M64 80 l18 -70" stroke="#fff" stroke-width="1.6" opacity=".07"/>
+    <circle cx="51" cy="48" r="1.2" fill="#f2d58a"/><circle cx="59" cy="48" r="1.2" fill="#f2d58a"/>`,
+
   altro: () => `
     <rect x="10" y="40" width="90" height="3" fill="#8e88c9"/>
     ${[14, 20, 26, 32].map((x, i) => `<rect x="${x}" y="${24 + i % 2 * 3}" width="5" height="${16 - i % 2 * 3}" fill="${['#e6a3c4', '#8fd3e8', '#a8e6b4', '#f2d58a'][i]}"/>`).join('')}
@@ -156,7 +178,7 @@ function roomSVG(room, x, y, w, h, opts = {}) {
   const full = `${t.icon} ${esc(room.name)}`;
   const label = full.length * fs * .58 + 12 <= w - 8 ? full : t.icon;
   const lw = label === t.icon ? fs + 10 : full.length * fs * .58 + 12;
-  const items = Store.house ? Store.house.items.filter(i => i.roomId === room.id && i.status === 'missing').length : 0;
+  const items = Store.house && room.type !== 'teca' ? Store.house.items.filter(i => i.roomId === room.id && i.status === 'missing').length : 0;
   return `<g class="room" data-room="${room.id}">
     <defs><clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>
     <linearGradient id="b${cid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lampC}" stop-opacity=".38"/><stop offset="1" stop-color="${lampC}" stop-opacity="0"/></linearGradient></defs>
@@ -331,70 +353,80 @@ const Zoom = {
   busy: false,
   easeOut: t => 1 - Math.pow(1 - t, 4),
   easeInOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-  flyer(room, w, h) {
+  /* stesso disegno della stanza nella casa: lo zoom è un semplice ingrandimento, quindi resta fluido */
+  flyer(room, w, h, rect) {
     const f = document.createElement('div');
     f.className = 'zoom-fly';
-    f.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">
+    f.style.left = rect.left + 'px'; f.style.top = rect.top + 'px';
+    f.style.width = rect.width + 'px'; f.style.height = rect.height + 'px';
+    f.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
       <defs><pattern id="bricksfly" width="24" height="12" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="10" height="4.5" rx="1" fill="#fff" opacity=".035"/><rect x="7" y="7" width="10" height="4.5" rx="1" fill="#fff" opacity=".04"/></pattern></defs>
       ${roomSVG(room, 0, 0, w, h, { suffix: 'fly', noBadge: true }).replace('url(#bricks)', 'url(#bricksfly)')}</svg>`;
     return f;
   },
-  place(el, a, b, e, r0, r1) {
-    el.style.left = a.left + (b.left - a.left) * e + 'px';
-    el.style.top = a.top + (b.top - a.top) * e + 'px';
-    el.style.width = a.width + (b.width - a.width) * e + 'px';
-    el.style.height = a.height + (b.height - a.height) * e + 'px';
-    el.style.borderRadius = r0 + (r1 - r0) * e + 'px';
+  /* trasformazione che porta il riquadro "a" sopra il riquadro "b" (scala uniforme, centrata) */
+  fit(a, b) {
+    const k = Math.min(b.width / a.width, b.height / a.height);
+    return { k, x: b.left + (b.width - a.width * k) / 2 - a.left, y: b.top + (b.height - a.height * k) / 2 - a.top };
   },
-  run(ms, ease, frame, done) {
+  apply(el, T, e) {
+    const k = 1 + (T.k - 1) * e;
+    el.style.transform = `translate3d(${T.x * e}px, ${T.y * e}px, 0) scale(${k})`;
+  },
+  run(ms, frame, done) {
     const t0 = performance.now();
     const step = now => {
       const t = Math.min(1, Math.max(0, (now - t0) / ms));
-      frame(ease(t), t);
+      frame(t);
       if (t < 1) requestAnimationFrame(step); else done();
     };
     requestAnimationFrame(step);
   },
-  /* entrata: dalla casa al riquadro grande, frenando molto alla fine */
+  start() { this.busy = true; document.body.classList.add('zooming'); },
+  end() { this.busy = false; document.body.classList.remove('zooming'); },
+
+  /* entrata: la stanza si ingrandisce fino al riquadro grande, frena molto alla fine,
+     intanto la schermata della stanza compare in dissolvenza sotto */
   into(room, from, view, hero) {
-    this.busy = true;
+    this.start();
     const to = hero.getBoundingClientRect();
     const bg = document.createElement('div'); bg.className = 'zoom-bg';
-    const fly = this.flyer(room, from.w, from.h);
+    const fly = this.flyer(room, from.w, from.h, from.rect);
+    const T = this.fit(from.rect, to);
+    fly.style.borderRadius = (22 / T.k) + 'px';
+    view.style.transition = 'none'; view.style.opacity = 0; view.classList.add('open');
     document.body.append(bg, fly);
-    this.place(fly, from.rect, to, 0, 2, 22);
-    let shownAt = 0;
-    this.run(850, this.easeOut, (e, t) => {
-      this.place(fly, from.rect, to, e, 2, 22);
-      bg.style.opacity = Math.min(1, t * 1.8);
-      if (!shownAt && t > .45) { shownAt = performance.now(); view.classList.add('open'); }
+    this.run(900, t => {
+      this.apply(fly, T, this.easeOut(t));
+      bg.style.opacity = Math.min(1, t * 2);
+      view.style.opacity = Math.max(0, (t - .55) / .45);
     }, () => {
-      if (!shownAt) { shownAt = performance.now(); view.classList.add('open'); }
-      // la dissolvenza del ritaglio parte solo quando la stanza sotto è già del tutto visibile
-      const wait = Math.max(0, 400 - (performance.now() - shownAt));
-      setTimeout(() => {
-        fly.classList.add('fade');
-        setTimeout(() => { fly.remove(); bg.remove(); this.busy = false; }, 340);
-      }, wait);
+      view.style.opacity = 1;
+      this.run(220, t => { fly.style.opacity = 1 - t; }, () => {
+        fly.remove(); bg.remove(); view.style.transition = ''; view.style.opacity = ''; this.end();
+      });
     });
   },
-  /* uscita: dal riquadro grande alla stanza nella casa */
+  /* uscita: il riquadro grande torna al suo posto nella casa */
   out(room, view, hero, target, done) {
-    this.busy = true;
+    this.start();
     const from = hero.getBoundingClientRect();
     const L = HouseScreen.layout.rooms.find(x => x.room.id === room.id);
     const bg = document.createElement('div'); bg.className = 'zoom-bg'; bg.style.opacity = 1;
-    const fly = this.flyer(room, L.w, L.h);
+    const fly = this.flyer(room, L.w, L.h, target);
+    const T = this.fit(target, from);
+    fly.style.borderRadius = (22 / T.k) + 'px';
+    this.apply(fly, T, 1);
     document.body.append(bg, fly);
-    this.place(fly, from, from, 0, 22, 22);
-    view.classList.remove('open');
-    this.run(640, this.easeInOut, (e, t) => {
-      this.place(fly, from, target, e, 22, 2);
+    view.style.transition = 'none';
+    this.run(680, t => {
+      view.style.opacity = Math.max(0, 1 - t * 3);
+      this.apply(fly, T, 1 - this.easeInOut(t));
       bg.style.opacity = 1 - Math.max(0, (t - .2) / .8);
     }, () => {
       done();
-      fly.classList.add('fade');
-      setTimeout(() => { fly.remove(); bg.remove(); this.busy = false; }, 280);
+      view.classList.remove('open'); view.style.opacity = ''; view.style.transition = '';
+      this.run(200, t => { fly.style.opacity = 1 - t; }, () => { fly.remove(); bg.remove(); this.end(); });
     });
   },
 };
@@ -433,21 +465,23 @@ const RoomView = {
     const shown = items.filter(i => this.filter === 'all' || (this.filter === 'missing' ? i.status === 'missing' : i.status === 'wish'));
     const cats = {};
     shown.forEach(i => (cats[i.cat || 'Varie'] = cats[i.cat || 'Varie'] || []).push(i));
-    const hw = 360, hh = 190;
+    const LR = HouseScreen.layout?.rooms.find(x => x.room.id === room.id);
+    let hw = LR ? LR.w : 300, hh = LR ? LR.h : 113;
+    if (hw / hh < 1.25) hw = hh * 1.6;          // stanze strette: il riquadro grande si allarga un po'
     v.innerHTML = `
       <div class="room-top">
         <button class="icon-btn" id="rv-back">‹</button>
         <div class="grow"><div class="rv-title">${t.icon} ${esc(room.name)}</div><div class="muted small">${t.label} · ${SIZES[room.size].label.toLowerCase()} · piano ${room.floor === 0 ? 'terra' : room.floor}</div></div>
         <button class="icon-btn" id="rv-edit" title="Modifica stanza">✏️</button>
       </div>
-      <div class="room-hero"><svg viewBox="0 0 ${hw} ${hh}" preserveAspectRatio="xMidYMid slice">
+      <div class="room-hero" style="aspect-ratio:${hw}/${hh}"><svg viewBox="0 0 ${hw} ${hh}" preserveAspectRatio="xMidYMid meet">
         <defs><pattern id="bricks2" width="24" height="12" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="10" height="4.5" rx="1" fill="#fff" opacity=".04"/><rect x="7" y="7" width="10" height="4.5" rx="1" fill="#fff" opacity=".04"/></pattern></defs>
-        ${roomSVG(room, 0, 0, hw, hh, { maxScale: 1.7, suffix: 'hero', noLabel: true, noBadge: true }).replace('url(#bricks)', 'url(#bricks2)')}
-        ${Store.house.members.filter(m => !isAbsent(m.nick) && Store.allRooms()[hashNum(m.nick + Store.house.code) % Store.allRooms().length]?.id === room.id).map((m, i) => personSVG(m, 60 + i * 40, hh - 26, i)).join('')}
+        ${roomSVG(room, 0, 0, hw, hh, { suffix: 'hero', noLabel: true, noBadge: true }).replace('url(#bricks)', 'url(#bricks2)')}
+        ${Store.house.members.filter(m => !isAbsent(m.nick) && Store.allRooms()[hashNum(m.nick + Store.house.code) % Store.allRooms().length]?.id === room.id).map((m, i) => personSVG(m, hw * .3 + i * 22, hh - 18, i)).join('')}
       </svg></div>
       <div class="seg">
         <button data-f="all" class="${this.filter === 'all' ? 'on' : ''}">Tutto <span>${items.length}</span></button>
-        <button data-f="missing" class="${this.filter === 'missing' ? 'on' : ''}">🛒 Spesa <span>${nMiss}</span></button>
+        <button data-f="missing" class="${this.filter === 'missing' ? 'on' : ''}">${room.type === 'teca' ? '❔ Manca' : '🛒 Spesa'} <span>${nMiss}</span></button>
         <button data-f="wish" class="${this.filter === 'wish' ? 'on' : ''}">⭐ Desideri <span>${nWish}</span></button>
       </div>
       <div class="room-list">
@@ -512,15 +546,22 @@ const Catalog = {
     const w = openSheet(`
       <label class="lbl">Nome</label><input class="input" id="it-n" value="${esc(it.name)}" placeholder="es. Chanteclair, phon, balsamo…">
       <label class="lbl">Categoria (blocco)</label>
-      <input class="input" id="it-c" list="it-cats" value="${esc(it.cat)}" placeholder="es. Prodotti per pulire"><datalist id="it-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-      <label class="lbl">Icona</label><div class="emoji-grid" id="it-e">${EMOJI_PICK.map(e => `<button class="${e === it.icon ? 'on' : ''}">${e}</button>`).join('')}</div>
+      <input class="input" id="it-c" value="${esc(it.cat)}" placeholder="Scegli sotto o scrivine una nuova" autocomplete="off">
+      <div class="chip-row cat-chips" id="it-cc">${cats.map(c => `<button class="chip ${c === it.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <label class="lbl">Icona</label>
+      <div class="emoji-own"><span class="emoji-prev" id="it-prev">${esc(it.icon)}</span><input class="input" id="it-ek" placeholder="Tocca qui e scegli un'emoji dalla tastiera" autocomplete="off"></div>
+      <div class="emoji-grid" id="it-e">${EMOJI_PICK.map(e => `<button class="${e === it.icon ? 'on' : ''}">${e}</button>`).join('')}</div>
       <label class="lbl">Nota</label><input class="input" id="it-note" value="${esc(it.note || '')}" placeholder="es. quello al cocco, formato grande">
       <label class="lbl">Stanza</label><select class="input" id="it-r">${Store.allRooms().map(r => `<option value="${r.id}" ${r.id === it.roomId ? 'selected' : ''}>${ROOM_TYPES[r.type].icon} ${esc(r.name)}</option>`).join('')}</select>
       <label class="lbl">Stato</label><div class="seg mini" id="it-s">${[['have', '✓ C\'è'], ['missing', '🛒 Manca'], ['wish', '★ Desiderio']].map(([k, l]) => `<button data-s="${k}" class="${it.status === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="row gap mt">${id ? '<button class="btn danger" id="it-del">Elimina</button>' : ''}<button class="btn primary grow" id="it-ok">Salva</button></div>
     `, { title: id ? 'Modifica oggetto' : 'Nuovo oggetto' });
     let icon = it.icon, status = it.status;
-    $$('#it-e button', w).forEach(b => b.onclick = () => { icon = b.textContent; $$('#it-e button', w).forEach(x => x.classList.toggle('on', x === b)); });
+    const setIcon = (e, btn) => { icon = e; $('#it-prev', w).textContent = e; $$('#it-e button', w).forEach(x => x.classList.toggle('on', x === btn)); };
+    $$('#it-e button', w).forEach(b => b.onclick = () => setIcon(b.textContent, b));
+    $('#it-ek', w).oninput = e => { const g = firstEmoji(e.target.value); if (g) { setIcon(g, null); e.target.value = ''; e.target.blur(); } };
+    $$('#it-cc .chip', w).forEach(b => b.onclick = () => { $('#it-c', w).value = b.dataset.c; $$('#it-cc .chip', w).forEach(x => x.classList.toggle('on', x === b)); });
+    $('#it-c', w).oninput = e => $$('#it-cc .chip', w).forEach(x => x.classList.toggle('on', x.dataset.c.toLowerCase() === e.target.value.trim().toLowerCase()));
     $$('#it-s button', w).forEach(b => b.onclick = () => { status = b.dataset.s; $$('#it-s button', w).forEach(x => x.classList.toggle('on', x === b)); });
     $('#it-ok', w).onclick = () => {
       const name = $('#it-n', w).value.trim(); if (!name) return toast('Scrivi un nome');

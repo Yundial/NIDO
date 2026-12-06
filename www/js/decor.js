@@ -74,6 +74,13 @@ const SPRITES = [
   [/gomm|pneumat/, 'floor', 12, c => `<ellipse cx="0" cy="-2" rx="6" ry="2.4" fill="#1a1a3a"/><ellipse cx="0" cy="-5" rx="6" ry="2.4" fill="#1a1a3a"/><ellipse cx="0" cy="-5" rx="2.6" ry="1" fill="#4a4690"/>`],
   [/terricc|sacco/, 'floor', 10, c => `<path d="M-5 0 h10 l-1 -9 q-4 -2 -8 0z" fill="#8a6a4a"/><rect x="-3" y="-6" width="6" height="2.6" fill="#a8e6b4"/>`],
   [/gabinett|^wc$|bidet/, 'floor', 14, c => `<rect x="-6" y="-20" width="9" height="8" rx="2" fill="#e8e6ff"/><path d="M-7 -12 h13 q0 8 -6 8 q-7 0 -7 -8z" fill="#f4f3ff"/><rect x="-4" y="-4" width="5" height="4" fill="#d9d6f5"/>`],
+
+  // ---- teca dei giochi e cartone
+  [/^scatol(a|e)$|^cartone/, 'floor', 16, c => `<rect x="-8" y="-12" width="16" height="12" rx="1" fill="#c9a57a"/><path d="M-8 -12 l3 -3 h16 l-3 3" fill="#d9b88a"/><rect x="-2" y="-12" width="4" height="12" fill="#e8d4a8" opacity=".6"/>`],
+  [/scacch|dama|backgammon/, 'game', 14, c => `<rect x="-7" y="-3" width="14" height="3" fill="#c9a57a"/>${[-6, -2, 2].map(x => `<rect x="${x}" y="-3" width="2" height="1.5" fill="#3a2a1a"/>`).join('')}<path d="M3 -3 v-4 h1.6 v-1.6 h-1 v-1.4 h2.6 v1.4 h-1 v1.6 h1.6 v4z" fill="#f4f3ff"/><path d="M-4 -3 q0 -4 1.6 -5.6 q1.6 1.6 1.6 5.6z" fill="#1a1a3a"/>`],
+  [/^uno$|carte|poker|exploding|mazzo/, 'game', 7, c => `<rect x="-3.4" y="-6" width="6.8" height="6" rx=".8" fill="${c}"/><rect x="-2.4" y="-5" width="4.8" height="4" rx=".6" fill="#fff" opacity=".5"/>`],
+  [/jenga/, 'game', 7, c => `${[0, 1, 2, 3, 4, 5].map(r => `<rect x="-3" y="${-2.2 * (r + 1)}" width="6" height="2" fill="${r % 2 ? '#d9b88a' : '#c9a57a'}" stroke="#a8865c" stroke-width=".3"/>`).join('')}`],
+  [/^dadi/, 'game', 7, c => `<rect x="-3.6" y="-3.4" width="3.4" height="3.4" rx=".6" fill="#f4f3ff"/><rect x=".4" y="-3" width="3" height="3" rx=".6" fill="#ff8fa3"/><circle cx="-1.9" cy="-1.7" r=".4" fill="#14153a"/>`],
   // ---- grandi (sul pavimento)
   [/lavandin|lavabo/, 'sink', 16, c => `<rect x="-2" y="-14" width="4" height="14" fill="#d9d6f5"/><path d="M-8 -18 h16 q0 5 -8 5 q-8 0 -8 -5z" fill="#f4f3ff"/><rect x="-1" y="-21" width="2" height="3" fill="#c9c6ea"/>`],
   [/^aspirapolv/, 'floor', 12, c => `<ellipse cx="0" cy="-4" rx="6" ry="4" fill="${c}"/><circle cx="-3" cy="-.8" r="1.2" fill="#1a1a3a"/><circle cx="3" cy="-.8" r="1.2" fill="#1a1a3a"/><path d="M4 -6 q6 -6 4 -18" stroke="#c9c6ea" stroke-width="1.3" fill="none"/>`],
@@ -110,6 +117,8 @@ const BASE_DRAWN = {
   balcone: /^piant/,
   garage: /^cassetta attrezzi/,
   soffitta: /^scatolon|^valig/,
+  frigo: /^frigor/,
+  teca: /^teca$/,
   altro: /^$/,
 };
 
@@ -127,6 +136,8 @@ const SLOTS = {
   balcone:    { shelves: [[24, 44, 58], [60, 80, 58]], floor: [30, 70], stack: [96, 108], wall: [[50, 18]] },
   garage:     { shelves: [[66, 106, 44]], floor: [100], stack: [4, 20], wall: [[52, 8]] },
   soffitta:   { shelves: [[40, 66, 52]], floor: [68], stack: [36, 66], wall: [[56, 10]] },
+  frigo:      { shelves: [[16, 94, 26], [16, 94, 46], [16, 94, 66], [16, 94, 85]], floor: [], stack: [16, 40], wall: [], itemScale: 1.5, noShelf: true, freezer: true },
+  teca:       { shelves: [[13, 53, 30], [57, 97, 30], [13, 53, 58], [57, 97, 58], [13, 53, 86], [57, 97, 86]], floor: [], stack: [13, 30], wall: [], itemScale: 1, noShelf: true, games: true },
   altro:      { shelves: [[44, 100, 40], [24, 88, 62]], floor: [10, 100], stack: [96, 108], wall: [[62, 6]] },
 };
 
@@ -136,7 +147,7 @@ function decorKind(item) {
   const n = normName(item.name);
   const sp = SPRITES.find(([re]) => re.test(n));
   if (sp && ['floor', 'hang', 'wall', 'sink'].includes(sp[1])) return { kind: sp[1], sp };
-  if (/pulir|pulizia|deposito/i.test(item.cat || '') || /^scatol/.test(n)) return { kind: 'box', sp: null };
+  if (/pulir|pulizia|deposito/i.test(item.cat || '') ) return { kind: 'box', sp: null };
   if (sp) return { kind: sp[1], sp };
   if (/elettrodom|arredo|attrezz|sanitari|postazione/i.test(item.cat || '')) return { kind: 'floor', sp: null };
   return { kind: 'small', sp: null };
@@ -151,7 +162,7 @@ function decorSVG(room, ext) {
   const slot = SLOTS[room.type] || SLOTS.altro;
   const op = i => i.status === 'missing' ? ' opacity=".35"' : '';
   const emo = (i, size) => `<text x="0" y="-1" font-size="${size}" text-anchor="middle">${esc(i.icon || '📦')}</text>`;
-  const groups = { small: [], floor: [], box: [], sink: [], hang: [], wall: [] };
+  const groups = { small: [], floor: [], box: [], sink: [], hang: [], wall: [], game: [] };
   items.forEach(i => { const d = decorKind(i); groups[d.kind].push({ i, sp: d.sp }); });
   let out = '';
 
@@ -164,37 +175,53 @@ function decorSVG(room, ext) {
     sinkTop = { x, y: 72 };
   }
   // ripiani: mensola disegnata solo se serve
+  // frigo e teca: tutto va sui ripiani interni, più grande
+  if (slot.noShelf) {
+    const all = [...groups.small, ...groups.floor, ...groups.box, ...groups.hang, ...groups.wall, ...groups.sink, ...groups.game];
+    groups.small = all; groups.floor = []; groups.box = []; groups.hang = []; groups.wall = []; groups.sink = []; groups.game = [];
+  } else { groups.small.push(...groups.game); groups.game = []; }
   const small = groups.small;
   if (small.length) {
+    const sc = slot.itemScale || 1;
     const brush = sinkTop ? small.filter(s => /spazzolin|dentifric|sapone/.test(normName(s.i.name))) : [];
     let bx = sinkTop ? sinkTop.x - 5 : 0;
     brush.forEach(({ i, sp }) => { out += `<g transform="translate(${bx} ${sinkTop.y}) scale(.85)"${op(i)}>${sp ? sp[3](pastel(i.name)) : emo(i, 8)}</g>`; bx += 5; });
-    const rest = small.filter(s => !brush.includes(s));
-    let si = 0, x = null;
+    let rest = small.filter(s => !brush.includes(s));
     const shelves = slot.shelves.map(s => [...s]);
-    if (ext > 6) shelves.push([110 + 4, 110 + ext - 4, 40]);
+    if (ext > 6 && !slot.noShelf) shelves.push([110 + 4, 110 + ext - 4, 40]);
     const drawn = new Set();
-    rest.forEach(s => {
-      const w = (s.sp ? s.sp[2] : 8) + 1.5;
-      while (si < shelves.length) {
-        const [x1, x2, y] = shelves[si];
-        if (x === null) x = x1;
-        if (x + w <= x2) {
-          if (!drawn.has(si)) { const isTop = y < 50 && !(room.type === 'cucina' && si === 1); if (isTop) out += `<rect x="${x1 - 2}" y="${y}" width="${x2 - x1 + 4}" height="2" rx="1" fill="#8e88c9"/>`; drawn.add(si); }
-          out += `<g transform="translate(${x + w / 2} ${y})"${op(s.i)}>${s.sp ? s.sp[3](pastel(s.i.name)) : emo(s.i, 8)}</g>`;
-          x += w; break;
+    const gameBox = i => { const hh = 13 + hashNum(i.name) % 6, c = pastel(i.name); return `<rect x="-5" y="${-hh}" width="10" height="${hh}" rx="1" fill="${c}" stroke="#14153a" stroke-width=".4"/><rect x="-5" y="${-hh + 2}" width="10" height="2" fill="#fff" opacity=".45"/><text x="0" y="${-hh / 2 + 3}" font-size="6.5" text-anchor="middle">${esc(i.icon || '🎲')}</text>`; };
+    const place = (list, startShelf, onlyShelf) => {
+      let si = startShelf, x = null;
+      list.forEach(s => {
+        const isGame = slot.games && !s.sp;
+        const w = ((isGame ? 10 : (s.sp ? s.sp[2] : 8)) + 1.5) * sc;
+        while (si < shelves.length && (onlyShelf === undefined || si === onlyShelf)) {
+          const [x1, x2, y] = shelves[si];
+          if (x === null) x = x1;
+          if (x + w <= x2) {
+            if (!drawn.has(si) && !slot.noShelf) { const isTop = y < 50 && !(room.type === 'cucina' && si === 1); if (isTop) out += `<rect x="${x1 - 2}" y="${y}" width="${x2 - x1 + 4}" height="2" rx="1" fill="#8e88c9"/>`; drawn.add(si); }
+            const body = isGame ? gameBox(s.i) : s.sp ? s.sp[3](pastel(s.i.name)) : emo(s.i, 8);
+            out += `<g transform="translate(${x + w / 2} ${y}) scale(${sc})"${op(s.i)}>${body}</g>`;
+            x += w; break;
+          }
+          si++; x = null;
         }
-        si++; x = null;
-      }
-    });
+      });
+    };
+    if (slot.freezer) {
+      const cold = rest.filter(s => /freez|surgel|congel/i.test(s.i.cat || '') || /gelat|ghiacc|surgel/.test(normName(s.i.name)));
+      place(cold, 0, 0);
+      place(rest.filter(s => !cold.includes(s)), 1);
+    } else place(rest, 0);
   }
   // prodotti per pulire: scatole impilate
   if (groups.box.length) {
     const [x1, x2] = slot.stack;
-    const cols = Math.max(1, Math.floor((x2 - x1) / 6.5));
+    const cols = Math.max(1, Math.floor((x2 - x1) / 9));
     groups.box.slice(0, cols * 4).forEach(({ i }, k) => {
       const c = k % cols, r = Math.floor(k / cols);
-      out += `<rect x="${x1 + c * 6.5}" y="${90 - 5.5 * (r + 1)}" width="6" height="5" rx="1" fill="${pastel(i.name)}" stroke="#14153a" stroke-width=".5"${op(i)}/>`;
+      out += `<rect x="${x1 + c * 9}" y="${90 - 7.5 * (r + 1)}" width="8.4" height="7" rx="1.2" fill="${pastel(i.name)}" stroke="#14153a" stroke-width=".5"${op(i)}/>`;
     });
   }
   // appesi e a parete: prima negli spazi laterali, poi nei punti liberi del muro

@@ -210,7 +210,7 @@ const App = {
     try { CalScreen.render(); } catch (e) { console.error(e); }
     try { RulesScreen.render(); } catch (e) { console.error(e); }
     if (RoomView.roomId) RoomView.render();
-    const nShop = h.items.filter(i => i.status === 'missing').length;
+    const nShop = h.items.filter(i => inList(i, 'missing')).length;
     $('#shop-badge').hidden = !nShop; $('#shop-badge').textContent = nShop;
     $('#rules-badge').hidden = !Rules.pendingForMe();
     if (Settings.w && document.body.contains(Settings.w)) Settings.draw();

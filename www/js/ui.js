@@ -122,3 +122,12 @@ function miniMd(s) {
   if (inList) out += '</ul>';
   return out;
 }
+
+/* prima emoji (anche composta, es. 👩‍🍳 o 🇮🇹) di un testo scritto con la tastiera */
+function firstEmoji(text) {
+  const t = String(text || '').trim(); if (!t) return '';
+  let g = t;
+  if (window.Intl && Intl.Segmenter) g = [...new Intl.Segmenter('it', { granularity: 'grapheme' }).segment(t)][0].segment;
+  else g = Array.from(t).slice(0, 2).join('');
+  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g) ? g : '';
+}

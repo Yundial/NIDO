@@ -169,16 +169,16 @@ input[type=date].input, input[type=time].input { color-scheme: dark; }
 #room-view { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; opacity: 0; transition: opacity .38s ease; padding-top: var(--safe-t); }
 #room-view.open { opacity: 1; }
 .zoom-bg { position: fixed; inset: 0; z-index: 29; background: var(--bg); opacity: 0; pointer-events: none; }
-.zoom-fly { position: fixed; z-index: 31; overflow: hidden; pointer-events: none; box-shadow: 0 0 0 2px #8e88c9, 0 14px 40px rgba(0,0,0,.45); transition: opacity .32s ease; will-change: left, top, width, height; }
+.zoom-fly { position: fixed; z-index: 31; overflow: hidden; pointer-events: none; outline: 1px solid #8e88c9; transform-origin: 0 0; will-change: transform, opacity; backface-visibility: hidden; }
+.zooming #house-svg *, .zooming .zoom-fly *, .zooming #room-view * { animation-play-state: paused !important; }
 .zoom-fly svg { width: 100%; height: 100%; display: block; }
 .zoom-fly .room-label { animation: flyfade .3s forwards; }
-.zoom-fly.fade { opacity: 0; }
 @keyframes flyfade { to { opacity: 0; } }
 .room-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
 .room-top .icon-btn:first-child { font-size: 26px; }
 .rv-title { font-size: 20px; font-weight: 800; }
 .room-hero { margin: 0 14px 12px; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 2px #8e88c9, 0 10px 30px rgba(0,0,0,.35); flex: none; }
-.room-hero svg { width: 100%; height: auto; display: block; aspect-ratio: 360/190; }
+.room-hero svg { width: 100%; height: 100%; display: block; }
 #room-view .seg { margin: 0 14px 8px; }
 .room-list { flex: 1; overflow-y: auto; padding: 0 14px 10px; }
 .room-actions { padding: 10px 14px calc(var(--safe-b) + 12px); display: flex; }
@@ -370,3 +370,8 @@ input[type=range] { width: 100%; accent-color: var(--lav); }
 .pet-grid small { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.2; }
 .pet-ico { background: radial-gradient(circle at 50% 70%, #2f3172, #22245a 70%); border-radius: 14px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .pet-walk, .pet-idle, .nod, .hop, .legs, .swim, .ear { animation: none !important; } }
+
+.cat-chips { margin: 8px 0 0; max-height: 92px; overflow-y: auto; }
+.cat-chips .chip { padding: 6px 10px; font-size: 12.5px; }
+.emoji-own { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.emoji-prev { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(145deg, #3b3a86, #2b2c66); display: grid; place-items: center; font-size: 26px; flex: none; }

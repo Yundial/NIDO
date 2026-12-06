@@ -2,13 +2,15 @@
 'use strict';
 
 const meNick = () => Local.data.me?.nick || '';
+/* gli oggetti "mancanti" della teca dei giochi non finiscono nella lista della spesa */
+const inList = (i, status) => i.status === status && !(status === 'missing' && Store.room(i.roomId)?.type === 'teca');
 
 /* =================== SPESA =================== */
 const ShopScreen = {
   mode: 'missing', reorder: false,
   roomsOrdered(status) {
     const h = Store.house;
-    const rooms = Store.allRooms().filter(r => h.items.some(i => i.roomId === r.id && i.status === status));
+    const rooms = Store.allRooms().filter(r => h.items.some(i => i.roomId === r.id && inList(i, status)));
     const order = h.shopOrder || [];
     return rooms.sort((a, b) => {
       const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
@@ -22,7 +24,7 @@ const ShopScreen = {
     let t = `🛒 Lista della spesa – ${h.name}\n`;
     this.roomsOrdered('missing').forEach(r => {
       t += `\n${ROOM_TYPES[r.type].icon} ${r.name.toUpperCase()}\n`;
-      const items = h.items.filter(i => i.roomId === r.id && i.status === 'missing');
+      const items = h.items.filter(i => i.roomId === r.id && inList(i, 'missing'));
       const cats = {}; items.forEach(i => (cats[i.cat] = cats[i.cat] || []).push(i));
       Object.entries(cats).forEach(([c, l]) => {
         if (Object.keys(cats).length > 1 || (c && c !== 'Varie')) t += `  ${c}:\n`;
@@ -36,10 +38,10 @@ const ShopScreen = {
     const el = $('#screen-spesa .screen-body');
     const status = this.mode;
     const rooms = this.roomsOrdered(status);
-    const count = h.items.filter(i => i.status === status).length;
+    const count = h.items.filter(i => inList(i, status)).length;
     el.innerHTML = `
       <div class="seg">
-        <button data-m="missing" class="${status === 'missing' ? 'on' : ''}">🛒 Spesa <span>${h.items.filter(i => i.status === 'missing').length}</span></button>
+        <button data-m="missing" class="${status === 'missing' ? 'on' : ''}">🛒 Spesa <span>${h.items.filter(i => inList(i, 'missing')).length}</span></button>
         <button data-m="wish" class="${status === 'wish' ? 'on' : ''}">⭐ Desideri <span>${h.items.filter(i => i.status === 'wish').length}</span></button>
       </div>
       <div class="chip-row">
@@ -49,7 +51,7 @@ const ShopScreen = {
       </div>
       ${!count ? `<div class="empty big">${status === 'missing' ? '🧺<br>La lista della spesa è vuota.<br><small>Segna “Manca” sugli oggetti delle stanze o aggiungi qui.</small>' : '⭐<br>Nessun desiderio.<br><small>Segna ★ sugli oggetti che vorresti comprare.</small>'}</div>` : ''}
       ${rooms.map((r, ri) => {
-        const items = h.items.filter(i => i.roomId === r.id && i.status === status);
+        const items = h.items.filter(i => i.roomId === r.id && inList(i, status));
         const cats = {}; items.forEach(i => (cats[i.cat || 'Varie'] = cats[i.cat || 'Varie'] || []).push(i));
         const multi = Object.keys(cats).length > 1;
         return `<div class="shop-room" data-room="${r.id}">
@@ -93,12 +95,13 @@ const ShopScreen = {
     const w = openSheet(`
       <label class="lbl">Cosa</label><input class="input" id="qa-n" placeholder="es. Latte, Viakal, lampadine…">
       <label class="lbl">Stanza</label><div class="room-pick">${rooms.map((r, i) => `<button data-r="${r.id}" class="${i === 0 ? 'on' : ''}">${ROOM_TYPES[r.type].icon} ${esc(r.name)}</button>`).join('')}</div>
-      <label class="lbl">Categoria</label><input class="input" id="qa-c" list="qa-cats" placeholder="facoltativa"><datalist id="qa-cats"></datalist>
+      <label class="lbl">Categoria</label><input class="input" id="qa-c" placeholder="facoltativa: scegli sotto o scrivila" autocomplete="off"><div class="chip-row cat-chips" id="qa-cats"></div>
       <button class="btn primary full mt" id="qa-ok">Aggiungi a ${this.mode === 'missing' ? 'spesa' : 'desideri'}</button>`, { title: 'Aggiungi' });
     let roomId = rooms[0].id;
     const fillCats = () => {
       const r = Store.room(roomId);
-      $('#qa-cats', w).innerHTML = [...new Set([...Object.keys(CATALOG[r.type] || {}), ...Store.house.items.filter(i => i.roomId === roomId).map(i => i.cat)])].map(c => `<option value="${esc(c)}">`).join('');
+      $('#qa-cats', w).innerHTML = [...new Set([...Object.keys(CATALOG[r.type] || {}), ...Store.house.items.filter(i => i.roomId === roomId).map(i => i.cat)])].filter(Boolean).map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+      $$('#qa-cats .chip', w).forEach(b => b.onclick = () => { $('#qa-c', w).value = b.dataset.c; $$('#qa-cats .chip', w).forEach(x => x.classList.toggle('on', x === b)); });
     };
     fillCats();
     $$('.room-pick button', w).forEach(b => b.onclick = () => { roomId = b.dataset.r; $$('.room-pick button', w).forEach(x => x.classList.toggle('on', x === b)); fillCats(); });
@@ -121,7 +124,7 @@ const ShopScreen = {
   },
   notify() {
     const others = Store.activeMembers().filter(m => m.nick !== meNick());
-    const n = Store.house.items.filter(i => i.status === 'missing').length;
+    const n = Store.house.items.filter(i => inList(i, 'missing')).length;
     const w = openSheet(`
       <p class="muted">Manda un promemoria a chi va a fare la spesa. Lo vedrà appena apre l'app.</p>
       ${others.length ? `<div class="member-pick">${others.map(m => `<button data-n="${esc(m.nick)}">${avatarHTML(m.avatar, 30)} @${esc(m.nick)}</button>`).join('')}</div>` : '<p class="empty">Sei l\'unico in casa per ora. Puoi comunque inviare la lista.</p>'}
@@ -139,7 +142,7 @@ const ShopScreen = {
   /* “Ho fatto la spesa” */
   done() {
     const h = Store.house;
-    const items = h.items.filter(i => i.status === 'missing');
+    const items = h.items.filter(i => inList(i, 'missing'));
     const rooms = this.roomsOrdered('missing');
     const w = openSheet(`
       <p class="confirm-text">Sei sicuro di aver preso tutto? Scorri la lista fino in fondo.</p>
@@ -163,7 +166,7 @@ const ShopScreen = {
     });
     const finish = () => {
       const by = meNick();
-      Store.update(h => h.items.forEach(i => { if (i.status === 'missing' && !notTaken.has(i.id)) { i.status = 'have'; i.cart = false; } }));
+      Store.update(h => h.items.forEach(i => { if (inList(i, 'missing') && !notTaken.has(i.id)) { i.status = 'have'; i.cart = false; } }));
       closeSheet(w); Sound.success();
       toast(notTaken.size ? `Spesa fatta! Restano ${notTaken.size} cose in lista` : 'Spesa fatta! Lista pulita ✨', 2800);
     };
