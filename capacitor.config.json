@@ -1,0 +1,13 @@
+{
+  "appId": "com.yundial.nido",
+  "appName": "Nido",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14153a"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#b8a6ff"
+    }
+  }
+}

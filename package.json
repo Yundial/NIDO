@@ -1,0 +1,16 @@
+{
+  "name": "nido",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nido – la casa condivisa (Android APK con Capacitor, iPhone come web-app)",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.1",
+    "@capacitor/share": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

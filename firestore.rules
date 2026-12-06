@@ -1,0 +1,18 @@
+rules_version = '2';
+// Regole per Nido: solo chi ha aperto l'app (accesso anonimo o con mail) può leggere e scrivere.
+// Le case si trovano solo conoscendo il codice di 4 lettere.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /houses/{code} {
+      allow get, create, update: if request.auth != null;
+      allow list, delete: if false;
+    }
+    match /guests/{code} {
+      allow get, create, update: if request.auth != null;
+      allow list, delete: if false;
+    }
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
