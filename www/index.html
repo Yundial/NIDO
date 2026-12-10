@@ -24,8 +24,8 @@
   <header class="topbar">
     <button class="house-switch" id="house-switch"><span id="house-name">Casa</span> <span class="caret">▾</span></button>
     <div class="grow"></div>
-    <button class="icon-btn" id="bell-btn" title="Avvisi">🔔<span class="badge" id="bell-badge" hidden></span></button>
-    <button class="icon-btn" id="gear-btn" title="Impostazioni">⚙️</button>
+    <button class="icon-btn" id="bell-btn" title="Avvisi" aria-label="Avvisi">🔔<span class="badge" id="bell-badge" hidden></span></button>
+    <button class="icon-btn" id="gear-btn" title="Impostazioni" aria-label="Impostazioni">⚙️</button>
   </header>
 
   <main class="pager" id="pager">
@@ -34,7 +34,7 @@
       <div class="screen-body"></div>
     </section>
     <section class="screen" id="screen-mansioni">
-      <div class="screen-head"><span class="sh-ico">🧹</span><h1>Mansioni</h1><div class="grow"></div><button class="fab-sm" id="chore-add">＋</button></div>
+      <div class="screen-head"><span class="sh-ico">🧹</span><h1>Mansioni</h1><div class="grow"></div><button class="fab-sm" id="chore-add" aria-label="Nuova mansione">＋</button></div>
       <div class="screen-body"></div>
     </section>
     <section class="screen" id="screen-casa">
@@ -54,7 +54,7 @@
     </section>
   </main>
 
-  <nav class="tabbar" id="tabbar">
+  <nav class="tabbar" id="tabbar" aria-label="Sezioni">
     <button data-i="0"><span class="ti">📅</span><small>Calendario</small></button>
     <button data-i="1"><span class="ti">🧹</span><small>Mansioni</small></button>
     <button data-i="2" class="home"><span class="ti">🏠</span><small>Casa</small></button>

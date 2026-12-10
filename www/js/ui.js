@@ -14,9 +14,10 @@ const sheetStack = [];
 function openSheet(html, opts = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap' + (opts.full ? ' full' : '');
+  wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
   wrap.innerHTML = `<div class="sheet-bg"></div><div class="sheet ${opts.cls || ''}">
     <div class="sheet-grip"></div>
-    ${opts.title ? `<div class="sheet-head"><h3>${opts.title}</h3><button class="icon-btn" data-close>✕</button></div>` : ''}
+    ${opts.title ? `<div class="sheet-head"><h3>${opts.title}</h3><button class="icon-btn" data-close aria-label="Chiudi">✕</button></div>` : ''}
     <div class="sheet-body">${html}</div></div>`;
   document.body.appendChild(wrap);
   sheetStack.push(wrap);

@@ -1,5 +1,5 @@
 /* Nido – service worker: funziona anche offline una volta installata */
-const CACHE = 'nido-v3';
+const CACHE = 'nido-v4';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'css/app.css',
   'js/firebase-config.js', 'js/data.js', 'js/store.js', 'js/music.js', 'js/ui.js', 'js/decor.js', 'js/pets.js', 'js/house.js', 'js/screens.js', 'js/notify.js', 'js/app.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

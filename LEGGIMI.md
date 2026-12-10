@@ -53,3 +53,8 @@ Da quel momento: chi crea una casa riceve un **codice di 4 lettere**, gli altri 
 - **Calendario** (ultima a sinistra): impegni per chiunque con @soprannome; “fuori casa / impegnato” blocca gli avvisi di quella persona; ripetizione annuale (compleanni); festività italiane; pallini colorati per le mansioni non giornaliere; sotto, l'elenco delle mansioni saltate.
 - **Ospite temporaneo**: codice/link valido per giorni, settimane o mesi.
 - **Musica**: 5 brani generati dall'app (Notte in casa è quello base), volume, suoni dei tocchi.
+
+## Aggiornamenti senza perdere i dati (dalla versione 0.2)
+
+- L'APK ora è firmato sempre con la stessa chiave (`signing/nido-debug.keystore`): ogni nuovo APK si installa **sopra** il precedente e i dati restano.
+- **Una sola volta**, passando dalla 0.1 alla 0.2, Android chiederà di disinstallare la vecchia app (era firmata con una chiave diversa). Prima fai **Impostazioni → Backup → Esporta**, poi dopo l'installazione **Importa**. Se usi già la casa condivisa con Firebase, basta rientrare col codice e rispondere "Sì, sono io".

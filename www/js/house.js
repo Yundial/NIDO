@@ -328,9 +328,17 @@ const HouseScreen = {
     const h = Store.house; if (!h) return;
     const el = $('#screen-casa .house-stage');
     const { L, svg } = houseSVG(h);
-    el.innerHTML = svg;
     this.layout = L;
-    $$('.room', el).forEach(g => g.addEventListener('click', () => this.zoomTo(g.dataset.room)));
+    if (svg !== this.lastSvg || !el.firstElementChild) {      // ridisegna solo se qualcosa è cambiato
+      this.lastSvg = svg;
+      el.innerHTML = svg;
+      $$('.room', el).forEach(g => {
+        g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', 'Entra in ' + (Store.room(g.dataset.room)?.name || 'stanza'));
+        g.addEventListener('click', () => this.zoomTo(g.dataset.room));
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.zoomTo(g.dataset.room); } });
+      });
+    }
     const crowded = h.floors.some(f => f.rooms.reduce((a, r) => a + SIZES[r.size].w, 0) > FLOOR_CAPACITY);
     $('#house-warn').hidden = !crowded;
     const absent = h.members.filter(m => isAbsent(m.nick)).map(m => '@' + m.nick);
@@ -440,6 +448,7 @@ const RoomView = {
     v.hidden = false;
     this.render();
     const hero = $('.room-hero', v), room = Store.room(roomId);
+    $('#screen-casa').classList.add('behind');
     if (from && hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) Zoom.into(room, from, v, hero);
     else requestAnimationFrame(() => v.classList.add('open'));
   },
@@ -447,7 +456,7 @@ const RoomView = {
     const v = $('#room-view'), id = this.roomId;
     if (Zoom.busy || !id) return;
     Sound.whoosh();
-    const finish = () => { v.hidden = true; this.roomId = null; };
+    const finish = () => { v.hidden = true; this.roomId = null; $('#screen-casa').classList.remove('behind'); };
     const hit = $(`#house-svg .room[data-room="${id}"] .room-hit`);
     const hero = $('.room-hero', v), room = Store.room(id);
     const target = hit && hit.getBoundingClientRect();

@@ -45,11 +45,19 @@ const App = {
       <input class="input" id="ob-nick" maxlength="20" placeholder="es. Libero" autocomplete="off">
       <label class="lbl">Come ti vedranno nella casa</label>
       <div class="avatar-pick" id="ob-av">${AVATAR_EMOJI.map(e => `<button class="${e === avatar.v ? 'on' : ''}">${e}</button>`).join('')}
-        <label class="upload">📷<input type="file" accept="image/*" hidden></label></div>
+        <label class="upload" aria-label="Carica un'immagine">📷<input type="file" accept="image/*" hidden></label></div>
+      <input class="input mt" id="ob-ek" placeholder="…oppure tocca qui e scegli qualsiasi emoji dalla tastiera" autocomplete="off">
       <button class="btn primary full mt" id="ob-go">Continua</button>
       ${Sync.config() ? '<button class="btn link full" id="ob-login">Ho già un account con la mail</button>' : ''}
     </div>`;
     $$('#ob-av button', ob).forEach(b => b.onclick = () => { avatar = { type: 'emoji', v: b.textContent }; $$('#ob-av button, #ob-av .upload', ob).forEach(x => x.classList.toggle('on', x === b)); });
+    $('#ob-ek', ob).oninput = e => {
+      const g = firstEmoji(e.target.value); if (!g) return;
+      avatar = { type: 'emoji', v: g }; e.target.value = ''; e.target.blur();
+      let b = $$('#ob-av button', ob).find(x => x.textContent === g);
+      if (!b) { b = document.createElement('button'); b.textContent = g; $('#ob-av', ob).prepend(b); b.onclick = () => { avatar = { type: 'emoji', v: g }; $$('#ob-av button, #ob-av .upload', ob).forEach(x => x.classList.toggle('on', x === b)); }; }
+      $$('#ob-av button, #ob-av .upload', ob).forEach(x => x.classList.toggle('on', x === b));
+    };
     $('#ob-av input', ob).onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
       avatar = { type: 'img', v: await readImageSquare(f) };
@@ -126,10 +134,17 @@ const App = {
     if (!h) return toast('Codice non valido o scaduto');
     const clash = (h.members || []).find(m => m.nick.toLowerCase() === me.nick.toLowerCase() && m.id !== me.id);
     if (clash) {
-      const nn = await promptBox(`@${me.nick} è già usato in questa casa. Scegli un altro soprannome`, me.nick + '2');
-      if (!nn) return;
-      this.renameMe(nn.replace(/\s+/g, '').replace(/^@/, ''));
-      return this.joinCode(code);
+      // dopo una reinstallazione il telefono ha un nuovo identificativo: si può riprendere il proprio profilo
+      if (await confirmBox(`In questa casa c'è già <b>@${esc(me.nick)}</b>. Sei tu (per esempio hai reinstallato l'app o cambiato telefono)?`, 'Sì, sono io')) {
+        const oldId = clash.id;
+        h.members.forEach(m => { if (m.id === oldId) m.id = me.id; });
+        if (Sync.isCloud()) await Sync.db.collection('houses').doc(h.code).set({ members: JSON.stringify(h.members) }, { merge: true });
+      } else {
+        const nn = await promptBox('Allora scegli un altro soprannome', me.nick + '2');
+        if (!nn) return;
+        this.renameMe(nn.replace(/\s+/g, '').replace(/^@/, ''));
+        return this.joinCode(code);
+      }
     }
     const realCode = h.code;
     if (!(h.members || []).some(m => m.id === me.id)) {
@@ -199,7 +214,10 @@ const App = {
     pager.scrollTo({ left: i * pager.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
     this.page = i; this.markTab();
   },
-  markTab() { $$('#tabbar button').forEach(b => b.classList.toggle('on', +b.dataset.i === this.page)); },
+  markTab() {
+    $$('#tabbar button').forEach(b => { const on = +b.dataset.i === this.page; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+    $$('.screen').forEach((sc, i) => sc.classList.toggle('paused', i !== this.page));   // animazioni ferme dove non si guarda
+  },
 
   renderAll() {
     const h = Store.house; if (!h || $('#app').hidden) return;
@@ -352,7 +370,7 @@ const Settings = {
       <div class="set-sec"><h4>💾 Backup</h4>
         <div class="row gap"><button class="btn ghost grow" id="bk-exp">Esporta</button><button class="btn ghost grow" id="bk-imp">Importa</button></div>
       </div>
-      <p class="muted small center">Nido · versione 0.1</p>`;
+      <p class="muted small center">Nido · versione 0.2</p>`;
 
     $('#st-nick', body).onclick = async () => { const n = await promptBox('Nuovo soprannome', L.me.nick); if (n) { const nn = n.replace(/\s+/g, '').replace(/^@/, ''); if (Store.memberByNick(nn) && Store.memberByNick(nn).id !== me.id) return toast('Soprannome già usato in casa'); App.renameMe(nn); this.draw(); } };
     $('#st-av', body).onclick = () => this.avatarPicker();
@@ -422,11 +440,15 @@ const Settings = {
     $('#gsh', w).onclick = () => shareText('Sei ospite su Nido', `Ciao! Sei ospite nella casa “${h.name}” su Nido fino al ${fmtDate(ymd(new Date(expires)))}. Entra con il codice ${code}${link ? '\n' + link : ''}`);
   },
   avatarPicker() {
-    const w = openSheet(`<div class="avatar-pick" id="ap">${AVATAR_EMOJI.map(e => `<button>${e}</button>`).join('')}<label class="upload">📷<input type="file" accept="image/*" hidden></label></div>
-      <p class="muted small">Puoi caricare un PNG, una memoji o una foto: verrà ritagliata a cerchio.</p>`, { title: 'Avatar', cls: 'small' });
+    const cur = Local.data.me.avatar;
+    const w = openSheet(`<div class="emoji-own"><span class="emoji-prev" id="ap-prev">${cur?.type === 'img' ? `<img src="${cur.v}" alt="">` : esc(cur?.v || '🙂')}</span>
+      <input class="input" id="ap-ek" placeholder="Tocca qui e scegli qualsiasi emoji" autocomplete="off"></div>
+      <div class="avatar-pick" id="ap">${AVATAR_EMOJI.map(e => `<button>${e}</button>`).join('')}<label class="upload" aria-label="Carica un'immagine">📷<input type="file" accept="image/*" hidden></label></div>
+      <p class="muted small">Puoi usare qualsiasi emoji della tastiera, oppure caricare un PNG, una memoji o una foto (verrà ritagliata a cerchio).</p>`, { title: 'Avatar', cls: 'small' });
     const set = av => { Local.data.me.avatar = av; Local.save(); Store.update(h => { const m = h.members.find(x => x.id === Local.data.deviceId); if (m) m.avatar = av; }); Sync.saveProfile(); closeSheet(w); this.draw(); };
     $$('#ap button', w).forEach(b => b.onclick = () => set({ type: 'emoji', v: b.textContent }));
-    $('#ap input', w).onchange = async e => { const f = e.target.files[0]; if (f) set({ type: 'img', v: await readImageSquare(f) }); };
+    $('#ap-ek', w).oninput = e => { const g = firstEmoji(e.target.value); if (g) set({ type: 'emoji', v: g }); };
+    $('#ap input[type=file]', w).onchange = async e => { const f = e.target.files[0]; if (f) set({ type: 'img', v: await readImageSquare(f) }); };
   },
 };
 

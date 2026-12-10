@@ -115,7 +115,7 @@ const Music = {
 
 const Sound = {
   ok() { return Local.data?.settings?.sfx && Music.ctx && Music.ctx.state === 'running'; },
-  tap() { if (!this.ok()) return; Music.tone(880, Music.ctx.currentTime, .06, { vol: .05, attack: .002, release: .05, to: Music.sfxGain, wet: false }); },
+  tap() { if (Local.data?.settings?.sfx && navigator.vibrate) navigator.vibrate(8); if (!this.ok()) return; Music.tone(880, Music.ctx.currentTime, .06, { vol: .05, attack: .002, release: .05, to: Music.sfxGain, wet: false }); },
   whoosh() { if (!this.ok()) return; Music.noise(Music.ctx.currentTime, .35, { vol: .05, freq: 1500, type: 'bandpass', to: Music.sfxGain }); },
   success() { if (!this.ok()) return; const t = Music.ctx.currentTime;[72, 76, 79].forEach((m, i) => Music.tone(note(m), t + i * .08, .3, { vol: .06, attack: .005, release: .25, to: Music.sfxGain, wet: false })); },
 };
